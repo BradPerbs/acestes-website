@@ -10,6 +10,7 @@ import {
   ArrowUp01Icon,
   ArrowUpRight01Icon,
   Attachment01Icon,
+  BotIcon,
   BrainIcon,
   BubbleChatIcon,
   Calendar03Icon,
@@ -22,7 +23,6 @@ import {
   CursorMagicSelection01Icon,
   EyeIcon,
   File01Icon,
-  FilterHorizontalIcon,
   Home01Icon,
   ImageAdd01Icon,
   InformationCircleIcon,
@@ -52,8 +52,8 @@ import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from "@
 import { AppVersion } from "./app-version";
 import { useGlint, useSpin } from "./motion-fx";
 import { BrandIcon, Icon } from "./icon";
-import { LiveHelmet } from "./live-helmet";
-import { StillHelmet } from "./still-helmet";
+import { LiveFace } from "./live-face";
+import { StillFace } from "./still-face";
 
 /*
  * A replica of the Acestes window on its Black theme, drawn at the app's own
@@ -208,7 +208,7 @@ function Tab({ name, children, hidden = false }: { name: string; children: React
         className="flex w-[150px] items-center gap-2 overflow-hidden rounded-xl px-3 py-2 text-xs font-medium text-gray-400"
         style={{ background: RAISED }}
       >
-        <StillHelmet color={INK} size={16} />
+        <StillFace from="#7C3AED" to="#C084FC" size={16} />
         {children}
       </span>
     </span>
@@ -309,7 +309,7 @@ function ChatOverlay({ device, gated = false }: { device?: string; gated?: boole
         {...gateProps}
       >
         <span className="flex drop-shadow-[0_4px_16px_rgba(0,0,0,0.55)]">
-          <LiveHelmet line={INK} lineDark={INK} size={40} />
+          <LiveFace from="#7C3AED" to="#C084FC" size={40} />
         </span>
         <span className="-mt-1 max-w-[14rem] truncate rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[12px] leading-4 font-medium tracking-[-0.01em] text-white backdrop-blur-md">
           Ace
@@ -336,9 +336,16 @@ function Composer({ name, typing = false }: { name: string; typing?: boolean }) 
   return (
     <div className="shrink-0 px-3 pt-1.5 pb-3">
       <div className="w-full rounded-[20px] border border-white/[0.07] bg-white/[0.025] p-1">
-        <div className="flex items-center px-2.5 pt-0.5 pb-1 leading-5">
+        <div className="flex items-center gap-2 px-2.5 pt-0.5 pb-1 leading-5">
           <span className="shrink-0 rounded-md bg-violet-500/10 px-1.5 text-[11px] font-medium text-violet-300">
             Workspace only
+          </span>
+          <span className="ml-auto flex h-5 shrink-0 items-center gap-1.5 px-1.5 text-[11px] leading-none font-medium tabular-nums">
+            <span className="text-neutral-500">5h</span>
+            <span className="relative h-[3px] w-7 overflow-hidden rounded-full bg-white/[0.09]">
+              <span className="absolute inset-y-0 left-0 w-[34%] rounded-full bg-neutral-300/80" />
+            </span>
+            <span className="min-w-[1.9em] text-gray-400">34%</span>
           </span>
         </div>
         <div className="relative rounded-2xl border bg-white/[0.035]" style={{ borderColor: CONTROL }}>
@@ -500,7 +507,7 @@ function SettingsView() {
                   {n.icon ? (
                     <Icon icon={n.icon} size={17} strokeWidth={active ? 2 : 1.5} className="shrink-0" />
                   ) : (
-                    <StillHelmet color="#9ca3af" size={20} />
+                    <StillFace from="#9ca3af" mono size={20} />
                   )}
                   {n.label}
                 </span>
@@ -959,7 +966,7 @@ export function DevicesMock() {
                   className="grid size-9 shrink-0 place-items-center rounded-xl"
                   style={{ background: "rgb(20 20 20 / 0.8)" }}
                 >
-                  <StillHelmet color={INK} size={22} />
+                  <StillFace from="#7C3AED" to="#C084FC" size={22} />
                 </span>
                 <div className="mt-2 flex flex-col items-center gap-1">
                   {[Layers01Icon, ServerStack03Icon, Calendar03Icon, PlugSocketIcon].map((ic, idx) => (
@@ -1025,7 +1032,7 @@ export function DevicesMock() {
                     </span>
                   </div>
                   <span className="grid size-7 shrink-0 place-items-center rounded-full text-gray-400">
-                    <Icon icon={FilterHorizontalIcon} size={15} strokeWidth={1.85} />
+                    <Icon icon={BotIcon} size={15} strokeWidth={1.85} />
                   </span>
                   <span className="grid size-7 shrink-0 place-items-center rounded-full text-gray-400">
                     <Icon icon={Search01Icon} size={15} strokeWidth={2} />
@@ -1077,7 +1084,7 @@ export function DevicesMock() {
                       className="absolute inset-0 mx-auto flex w-full max-w-md flex-col items-center justify-center px-6 py-8 text-center"
                     >
                       <span className="agent-float mb-6 block size-[72px]">
-                        <LiveHelmet line={INK} lineDark={INK} size={72} />
+                        <LiveFace from="#7C3AED" to="#C084FC" size={72} />
                       </span>
                       <h2 className="text-[34px] leading-[1.15] font-medium tracking-[-0.03em] text-white">
                         Good morning
@@ -1185,24 +1192,9 @@ export function DevicesMock() {
 
           {/* ---------------- Status bar ---------------- */}
           <div
-            className="flex h-5 shrink-0 items-center justify-between gap-4 text-[10.5px] leading-none font-medium tabular-nums"
+            className="flex h-5 shrink-0 items-center justify-end gap-4 text-[10.5px] leading-none font-medium tabular-nums"
             style={{ margin: "-6px 0 -8px" }}
           >
-            <span className="-ml-1.5 flex h-5 items-center px-1.5">
-              <span className="text-neutral-400">
-                <BrandIcon name="claude" size={11} />
-              </span>
-              <span className="flex shrink-0 items-center pl-2">
-                <span className="shrink-0 pr-1.5 text-neutral-400">work</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="text-neutral-500">5h</span>
-                  <span className="relative h-[3px] w-7 overflow-hidden rounded-full bg-white/[0.09]">
-                    <span className="absolute inset-y-0 left-0 w-[34%] rounded-full bg-neutral-300/80" />
-                  </span>
-                  <span className="min-w-[1.9em] text-gray-300">34%</span>
-                </span>
-              </span>
-            </span>
             <span className="-mr-1.5 flex items-center gap-0.5">
               <span className="flex h-5 items-center gap-2 px-1.5 text-neutral-400">
                 <span className="flex items-center gap-1.5">

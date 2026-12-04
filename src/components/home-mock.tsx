@@ -17,13 +17,13 @@ import {
   ArrowRight02Icon,
   ArrowUp01Icon,
   Attachment01Icon,
+  BotIcon,
   BrainIcon,
   Calendar03Icon,
   CircleArrowUp02Icon,
   Coffee02Icon,
   CpuIcon,
   File01Icon,
-  FilterHorizontalIcon,
   FlashIcon,
   Home01Icon,
   ImageAdd01Icon,
@@ -44,13 +44,13 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
-import type { CrestId, HelmetId } from "@/lib/helmet/renderer";
+import type { ShapeId } from "@/lib/face/renderer";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { BrandName } from "@/lib/brand-paths";
 import { closeJob, H, playJob, primeWork, Ring, settleWork, SH, SIDE, SW, W, Work, type PanelId } from "./home-work";
 import { BrandIcon, Icon } from "./icon";
-import { LiveHelmet } from "./live-helmet";
-import { StillHelmet } from "./still-helmet";
+import { LiveFace } from "./live-face";
+import { StillFace } from "./still-face";
 
 /*
  * A replica of the Acestes window on Home, on its Black theme, drawn at the
@@ -92,10 +92,10 @@ const MODES: Record<Mode, { label: string; icon: IconSvgElement; loud: boolean }
 type Agent = {
   id: string;
   name: string;
-  helmet: HelmetId;
-  crest: CrestId;
-  /** agentInk(colour).lineDark: the mark's ink on a dark theme. */
-  ink: string;
+  shape: ShapeId;
+  /** 3D gradient pair from agentPalette(). */
+  from: string;
+  to: string;
   brand: BrandName;
   model: string;
   account?: string;
@@ -103,6 +103,8 @@ type Agent = {
   mode: Mode;
   /** Whether its runtime reads pictures, so the composer offers to attach one. */
   images: boolean;
+  /** Optional 5h subscription plan utilization shown in the composer top bar. */
+  planUsed?: number;
 };
 
 /** The three agents from the Team section, with what each is sent. */
@@ -110,34 +112,36 @@ const AGENTS: Agent[] = [
   {
     id: "ace",
     name: "Ace",
-    helmet: "corinthian",
-    crest: "plume",
-    ink: "#a375f2",
+    shape: "squircle",
+    from: "#7C3AED",
+    to: "#C084FC",
     brand: "claude",
     model: "Opus 5.5",
     account: "work",
     effort: "Extra high",
     mode: "writes",
     images: true,
+    planUsed: 61,
   },
   {
     id: "palinurus",
     name: "Palinurus",
-    helmet: "barbute",
-    crest: "none",
-    ink: "#50b696",
+    shape: "triangle",
+    from: "#059669",
+    to: "#34D399",
     brand: "openai",
     model: "GPT-5.5",
     effort: "High",
     mode: "never",
     images: true,
+    planUsed: 12,
   },
   {
     id: "achates",
     name: "Achates",
-    helmet: "viking",
-    crest: "horns",
-    ink: "#e4a051",
+    shape: "halo",
+    from: "#D97706",
+    to: "#FBBF24",
     brand: "ollama",
     model: "qwen3:32b",
     mode: "always",
@@ -424,7 +428,7 @@ function Tab({ agent, title, id }: { agent: Agent; title: string; id?: PanelId }
         className="flex w-[130px] items-center gap-2 overflow-hidden rounded-xl px-3 py-2 text-xs font-medium text-gray-400"
         style={{ background: RAISED }}
       >
-        <StillHelmet helmet={agent.helmet} crest={agent.crest} color={agent.ink} size={16} />
+        <StillFace shape={agent.shape} from={agent.from} to={agent.to} size={16} />
         <span className="relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
           {opened ? (
             <>
@@ -461,17 +465,14 @@ function ChatRow({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
-function Meter({ account, used, lead }: { account?: string; used: number; lead: string }) {
+function PlanMeter({ used }: { used: number }) {
   return (
-    <span className={`flex shrink-0 items-center ${lead}`}>
-      {account && <span className="shrink-0 pr-1.5 text-neutral-400">{account}</span>}
-      <span className="flex items-center gap-1.5">
-        <span className="text-neutral-500">5h</span>
-        <span className="relative h-[3px] w-7 overflow-hidden rounded-full bg-white/[0.09]">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-neutral-300/80" style={{ width: `${used}%` }} />
-        </span>
-        <span className="min-w-[1.9em] text-gray-300">{used}%</span>
+    <span className="flex h-5 shrink-0 items-center gap-1.5 px-1.5 text-[11px] leading-none font-medium tabular-nums">
+      <span className="text-neutral-500">5h</span>
+      <span className="relative h-[3px] w-7 overflow-hidden rounded-full bg-white/[0.09]">
+        <span className="absolute inset-y-0 left-0 rounded-full bg-neutral-300/80" style={{ width: `${used}%` }} />
       </span>
+      <span className="min-w-[1.9em] text-gray-400">{used}%</span>
     </span>
   );
 }
@@ -893,7 +894,7 @@ export function HomeMock() {
                     className="grid size-9 shrink-0 place-items-center rounded-xl"
                     style={{ background: "rgb(20 20 20 / 0.8)" }}
                   >
-                    <StillHelmet helmet={ACE.helmet} crest={ACE.crest} color={ACE.ink} size={22} />
+                    <StillFace shape={ACE.shape} from={ACE.from} to={ACE.to} size={22} />
                   </span>
                   <div className="mt-2 flex flex-col items-center gap-1">
                     {[Layers01Icon, ServerStack03Icon, Calendar03Icon, PlugSocketIcon].map((ic, idx) => (
@@ -953,7 +954,7 @@ export function HomeMock() {
                       </span>
                     </div>
                     <span className="grid size-7 shrink-0 place-items-center rounded-full text-gray-400">
-                      <Icon icon={FilterHorizontalIcon} size={15} strokeWidth={1.85} />
+                      <Icon icon={BotIcon} size={15} strokeWidth={1.85} />
                     </span>
                     <span className="grid size-7 shrink-0 place-items-center rounded-full text-gray-400">
                       <Icon icon={Search01Icon} size={15} strokeWidth={2} />
@@ -990,7 +991,7 @@ export function HomeMock() {
                     <span className="agent-float relative mb-6 block size-[72px]">
                       {AGENTS.map((a) => (
                         <span key={a.id} data-mark={a.id} {...only(a)} className="absolute inset-0">
-                          <LiveHelmet helmet={a.helmet} crest={a.crest} line={a.ink} lineDark={a.ink} size={72} />
+                          <LiveFace shape={a.shape} from={a.from} to={a.to} size={72} />
                         </span>
                       ))}
                     </span>
@@ -1019,8 +1020,13 @@ export function HomeMock() {
                           </span>
                         ))}
 
-                        {/* OctopusBar.jsx */}
-                        <div className="ml-auto flex min-w-0 items-center gap-0.5">
+                        {/* ModelUsage + OctopusBar.jsx */}
+                        <div className="ml-auto flex min-w-0 items-center gap-1">
+                          {AGENTS.filter((a) => a.planUsed !== undefined).map((a) => (
+                            <span key={a.id} {...only(a)}>
+                              <PlanMeter used={a.planUsed!} />
+                            </span>
+                          ))}
                           {AGENTS.map((a) => (
                             <span
                               key={a.id}
@@ -1046,7 +1052,7 @@ export function HomeMock() {
                               >
                                 {AGENTS.map((a) => (
                                   <span key={a.id} {...only(a)} className="flex min-w-0 items-center gap-1">
-                                    <StillHelmet helmet={a.helmet} crest={a.crest} color={a.ink} size={13} />
+                                    <StillFace shape={a.shape} from={a.from} to={a.to} size={13} />
                                     <span className="truncate">{a.name}</span>
                                   </span>
                                 ))}
@@ -1072,7 +1078,7 @@ export function HomeMock() {
                                     data-pick={a.id}
                                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs text-gray-300"
                                   >
-                                    <StillHelmet helmet={a.helmet} crest={a.crest} color={a.ink} size={14} />
+                                    <StillFace shape={a.shape} from={a.from} to={a.to} size={14} />
                                     <span className="flex-1 truncate font-medium">{a.name}</span>
                                     {a.id === "palinurus" && (
                                       <Icon
@@ -1201,21 +1207,9 @@ export function HomeMock() {
 
             {/* ---------------- Status bar ---------------- */}
             <div
-              className="flex h-5 shrink-0 items-center justify-between gap-4 text-[10.5px] leading-none font-medium tabular-nums"
+              className="flex h-5 shrink-0 items-center justify-end gap-4 text-[10.5px] leading-none font-medium tabular-nums"
               style={{ margin: "-6px 0 -8px" }}
             >
-              <span className="-ml-1.5 flex h-5 items-center px-1.5">
-                <span className="text-neutral-400">
-                  <BrandIcon name="claude" size={11} />
-                </span>
-                <Meter account="brad" used={23} lead="pl-2" />
-                <Meter account="work" used={61} lead="pl-3" />
-                <span className="mx-2.5 h-2.5 w-px shrink-0 bg-white/10" />
-                <span className="text-neutral-400">
-                  <BrandIcon name="openai" size={11} />
-                </span>
-                <Meter used={12} lead="pl-2" />
-              </span>
               <span className="-mr-1.5 flex items-center gap-0.5">
                 <span className="flex h-5 items-center gap-2 px-1.5 text-neutral-400">
                   <span className="flex items-center gap-1.5">
