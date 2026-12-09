@@ -321,13 +321,13 @@ vec3 calcNormal(vec3 p) {
 float calcAO(vec3 p, vec3 n) {
     float occ = 0.0;
     float sca = 1.0;
-    for (int i = 0; i < 5; i++) {
-        float h = 0.022 + 0.052 * float(i);
+    for (int i = 0; i < 3; i++) {
+        float h = 0.028 + 0.08 * float(i);
         float d = mapScene(p + h * n).x;
         occ += max(h - d, 0.0) * sca;
-        sca *= 0.72;
+        sca *= 0.65;
     }
-    return clamp(1.0 - 2.3 * occ, 0.40, 1.0);
+    return clamp(1.0 - 2.6 * occ, 0.40, 1.0);
 }
 
 // Procedural studio softbox HDRI environment (in linear light!)
@@ -407,10 +407,10 @@ void main() {
     float mat = 0.0;
     bool hit = false;
 
-    for (int i = 0; i < 68; i++) {
+    for (int i = 0; i < 44; i++) {
         vec3 p = roL + rdL * t;
         vec2 h = mapScene(p);
-        if (h.x < 0.001) {
+        if (h.x < 0.0012) {
             mat = h.y;
             hit = true;
             break;
@@ -576,17 +576,26 @@ function compile(gl, vs, fs) {
     return prog;
 }
 
+const rgbCache = new Map();
+
 function parseRgb(colour) {
     if (!colour) return [0.188, 0.478, 0.941];
+    const cached = rgbCache.get(colour);
+    if (cached) return cached;
+    let parsed;
     if (colour[0] === '#') {
         const hex = colour.length === 4
             ? `#${colour[1]}${colour[1]}${colour[2]}${colour[2]}${colour[3]}${colour[3]}`
             : colour;
         const v = parseInt(hex.slice(1, 7), 16);
-        return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+        parsed = [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+    } else {
+        const [r = 48, g = 122, b = 240] = (colour.match(/[\d.]+/g) || []).map(Number);
+        parsed = [r / 255, g / 255, b / 255];
     }
-    const [r = 48, g = 122, b = 240] = (colour.match(/[\d.]+/g) || []).map(Number);
-    return [r / 255, g / 255, b / 255];
+    if (rgbCache.size >= 64) rgbCache.delete(rgbCache.keys().next().value);
+    rgbCache.set(colour, parsed);
+    return parsed;
 }
 
 function rgbLuminance([r, g, b]) {
@@ -623,7 +632,7 @@ function createContext() {
         antialias: false,
         alpha: true,
         premultipliedAlpha: true,
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: false,
         depth: false,
     });
     if (!gl) return null;
@@ -650,6 +659,47 @@ function createContext() {
 }
 
 let shared;
+let releaseTimer = 0;
+const RELEASE_IDLE_MS = 10_000;
+const STORAGE_KEY = 'face.snapshots.v1';
+const MAX_STORED_SNAPSHOTS = 24;
+
+function canUseWebgl2() {
+    if (shared === null) return false;
+    return typeof WebGL2RenderingContext !== 'undefined';
+}
+
+export function releaseFaceContext() {
+    if (releaseTimer) {
+        clearTimeout(releaseTimer);
+        releaseTimer = 0;
+    }
+    // Shrink the offscreen WebGL2 and scratch buffers down to 1x1 while
+    // keeping the compiled shader program alive: losing the context forces
+    // Windows ANGLE/FXC to recompile the 500-line raymarching shader
+    // synchronously for 1-3 seconds on the next tab open or hover.
+    if (shared) {
+        try {
+            shared.canvas.width = 1;
+            shared.canvas.height = 1;
+        } catch {
+            // Ignore detached canvas cleanup.
+        }
+    }
+    if (scratch) {
+        scratch.width = 0;
+        scratch.height = 0;
+        scratch = null;
+    }
+}
+
+function touchContext() {
+    if (releaseTimer) clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => {
+        releaseTimer = 0;
+        releaseFaceContext();
+    }, RELEASE_IDLE_MS);
+}
 
 function getShared() {
     if (shared === undefined) {
@@ -660,15 +710,16 @@ function getShared() {
             shared = null;
         }
     }
+    if (shared) touchContext();
     return shared;
 }
 
 export function whenFaceReady() {
-    return Promise.resolve(Boolean(getShared()));
+    return Promise.resolve(canUseWebgl2());
 }
 
 export function isFaceReady() {
-    return Boolean(getShared());
+    return canUseWebgl2();
 }
 
 /**
@@ -696,12 +747,14 @@ export function drawFace(out, {
     mono = false,
     line = '#111111',
     size = 64,
+    supersample = null,
 } = {}) {
     const s = getShared();
     if (!s || !out || out.width <= 0 || out.height <= 0) return false;
     const { gl, prog, vao, u } = s;
 
-    const px = Math.min(1024, Math.max(24, out.width * 2));
+    const scale = supersample ?? (out.width >= 64 ? 1.25 : 1.5);
+    const px = Math.min(512, Math.max(24, Math.round(out.width * scale)));
     if (s.canvas.width < px || s.canvas.height < px) {
         const dim = Math.max(256, Math.ceil(px / 64) * 64);
         s.canvas.width = s.canvas.height = dim;
@@ -755,6 +808,62 @@ export function drawFace(out, {
 const snapshots = new Map();
 const MAX_CACHE = 320;
 let scratch = null;
+let storageLoaded = false;
+let persistTimer = 0;
+
+function loadStoredSnapshots() {
+    if (storageLoaded) return;
+    storageLoaded = true;
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const entries = JSON.parse(raw);
+        if (!Array.isArray(entries)) return;
+        for (const entry of entries) {
+            if (Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
+                snapshots.set(entry[0], entry[1]);
+            }
+        }
+    } catch {
+        // Storage unavailable or corrupt; fresh snapshots will regenerate.
+    }
+}
+
+function schedulePersistSnapshots() {
+    if (persistTimer) return;
+    persistTimer = setTimeout(() => {
+        persistTimer = 0;
+        try {
+            const entries = [...snapshots.entries()].slice(-MAX_STORED_SNAPSHOTS);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch {
+            // Quota exceeded or private mode; in-memory cache still works.
+        }
+    }, 500);
+}
+
+function snapshotKey({
+    shape = 'squircle',
+    finish = 'satin',
+    from = '#307AF0',
+    to = '#38D2F2',
+    deep = null,
+    eye = null,
+    mono = false,
+    size = 18,
+    pixels = 36,
+} = {}) {
+    const px = Math.max(12, Math.round(pixels));
+    return mono
+        ? `mono|${shape}|${size}|${px}`
+        : `${shape}|${finish}|${from}|${to}|${deep || ''}|${eye || ''}|${size}|${px}`;
+}
+
+/** Return an already-cached resting PNG without touching WebGL2, or null on a miss. */
+export function cachedFaceSnapshot(options = {}) {
+    loadStoredSnapshots();
+    return snapshots.get(snapshotKey(options)) || null;
+}
 
 /**
  * Cached PNG data URL of a still 3D face at rest (colored, or monochrome mask when `mono` is true).
@@ -770,32 +879,32 @@ export function faceSnapshot({
     size = 18,
     pixels = 36,
 } = {}) {
-    if (!getShared()) return null;
+    loadStoredSnapshots();
     const px = Math.max(12, Math.round(pixels));
-    const key = mono
-        ? `mono|${shape}|${size}|${px}`
-        : `${shape}|${finish}|${from}|${to}|${deep || ''}|${eye || ''}|${size}|${px}`;
+    const key = snapshotKey({ shape, finish, from, to, deep, eye, mono, size, pixels: px });
     let url = snapshots.get(key);
-    if (!url) {
-        if (!scratch) scratch = document.createElement('canvas');
-        scratch.width = scratch.height = px;
-        drawFace(scratch, {
-            shape,
-            finish,
-            from,
-            to,
-            deep,
-            eye,
-            mono,
-            line: '#ffffff',
-            size,
-        });
-        url = scratch.toDataURL('image/png');
-        if (snapshots.size >= MAX_CACHE) {
-            const oldest = snapshots.keys().next().value;
-            snapshots.delete(oldest);
-        }
-        snapshots.set(key, url);
+    if (url) return url;
+    if (!getShared()) return null;
+    if (!scratch) scratch = document.createElement('canvas');
+    scratch.width = scratch.height = px;
+    drawFace(scratch, {
+        shape,
+        finish,
+        from,
+        to,
+        deep,
+        eye,
+        mono,
+        line: '#ffffff',
+        size,
+        supersample: 2,
+    });
+    url = scratch.toDataURL('image/png');
+    if (snapshots.size >= MAX_CACHE) {
+        const oldest = snapshots.keys().next().value;
+        snapshots.delete(oldest);
     }
+    snapshots.set(key, url);
+    schedulePersistSnapshots();
     return url;
 }

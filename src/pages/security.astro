@@ -6,10 +6,10 @@ import { site, siteUrl } from "@/lib/site";
 
 const title = "Security & Guardrails | Acestes Agent";
 const description =
-  "Per-command approval cards, one-way encrypted secrets, hard-blocked commands, folder fences, local LLMs, and Spaceyard sandbox isolation.";
+  "Approval cards you control, one-way encrypted secrets, hard-blocked commands, folder fences, local LLMs, and Spaceyard sandbox isolation.";
 
 const layers = [
-  { num: "01", title: "Approval cards", body: "Every write or command shows the exact diff before running." },
+  { num: "01", title: "Approval cards", body: "You choose what needs your OK. Those changes show the exact diff first." },
   { num: "02", title: "One-way secrets", body: "Models only see {{secret:name}}, never passwords or keys." },
   { num: "03", title: "Blocked commands", body: "Patterns like rm -rf are rejected outright with no override." },
   { num: "04", title: "Folder & VM fences", body: "Strict local folder grants, containers, or Spaceyard VMs." },
@@ -36,12 +36,12 @@ const jsonLd = [
 
 <BaseLayout title={title} description={description} canonicalPath="/security" activePath="/security" jsonLd={jsonLd}>
   <section class="relative">
-    <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1344px] border-x border-line bg-bg px-5 py-14 sm:w-[calc(100%-3rem)] sm:px-10 sm:py-20">
+    <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1440px] border-x border-line bg-bg px-5 py-14 sm:w-[calc(100%-3rem)] sm:px-10 sm:py-20">
       <div data-reveal-group class="max-w-[740px]">
-        <p data-r class="font-mono text-[12px] tracking-[0.18em] text-accent uppercase">Security</p>
+        <p data-r class="text-[14.5px] font-medium text-accent">Security</p>
         <h1
           data-r
-          class="mt-4 text-[40px] leading-[1.03] font-medium tracking-[-0.035em] text-balance sm:text-[54px]"
+          class="mt-4 font-display text-[40px] leading-[1.03] font-medium tracking-[-0.035em] text-balance sm:text-[54px]"
         >
           Safe by construction.
         </h1>
@@ -73,7 +73,7 @@ const jsonLd = [
   <Gap />
 
   <section aria-label="Guardrails" class="relative">
-    <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1344px] border-x border-line bg-bg sm:w-[calc(100%-3rem)]">
+    <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1440px] border-x border-line bg-bg sm:w-[calc(100%-3rem)]">
       <div data-reveal-group class="grid gap-px bg-line md:grid-cols-2 lg:grid-cols-3">
         {
           layers.map((layer) => (

@@ -41,9 +41,9 @@ export function Runtimes() {
   return (
     <Section id="runtimes" label="Runtimes">
       <SectionHeader
-        eyebrow="bring your own agent"
-        title="Runs on the agent you already have."
-        sub="Claude Code, Codex, Cursor and ten more, signed in on your own accounts. No new subscription, no key to paste."
+        eyebrow="any AI"
+        title="Works with the AI you already pay for."
+        sub="Grok, Claude Code, Codex, Cursor and nine more. No new subscription."
         className="pb-10 sm:pb-12"
       />
       <ul className="sr-only">

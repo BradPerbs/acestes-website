@@ -75,7 +75,7 @@ export function SectionHeader({
         id={id}
         data-sh-title
         data-reveal
-        className="mt-5 max-w-[820px] text-[34px] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:text-[48px]"
+        className="mt-5 max-w-[820px] font-display text-[34px] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:text-[48px]"
       >
         {title}
       </h2>

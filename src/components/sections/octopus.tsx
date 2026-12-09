@@ -13,15 +13,15 @@ export function Octopus() {
   return (
     <Section id="octopus" label="One prompt box">
       <SectionHeader
-        eyebrow="workspace"
+        eyebrow="how it works"
         title={
           <>
-            One prompt box.
+            Tell it what you need.
             <br />
-            Any machine, any agent.
+            It does the work.
           </>
         }
-        sub="Route tasks to SSH servers, Windows desktops, or across your fleet. Switch between Coding mode and Bots mode anytime."
+        sub="On your PC, on your servers, or on any computer you connect."
         className="pb-12 sm:pb-14"
       />
 

@@ -3,7 +3,6 @@ import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { site } from "@/lib/site";
 import { BrandIcon, Icon } from "./icon";
-import { SoundToggle } from "./sound-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { buttonClass } from "./ui";
 
@@ -52,9 +51,6 @@ export function HeaderControls({ links }: { links: NavItem[] }) {
       >
         <BrandIcon name="github" size={18} />
       </a>
-      <span className="hidden sm:block">
-        <SoundToggle />
-      </span>
       <ThemeToggle />
       <a href="/#download" className={`${buttonClass("solid", "sm")} ml-1.5`}>
         Download

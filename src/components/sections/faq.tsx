@@ -77,13 +77,12 @@ export function Faq({ items = faqItems }: { items?: FaqItem[] }) {
         <div className="border-b border-line px-5 py-12 sm:px-10 lg:border-r lg:border-b-0">
           <div className="lg:sticky lg:top-28">
             <Eyebrow>faq</Eyebrow>
-            <h2 className="mt-4 text-[36px] leading-[1.05] font-medium tracking-[-0.03em] sm:text-[40px]">
+            <h2 className="mt-4 font-display text-[36px] leading-[1.05] font-medium tracking-[-0.03em] sm:text-[40px]">
               Questions,
               <br />
               answered.
             </h2>
             <p className="mt-5 max-w-[340px] text-[15px] leading-relaxed text-muted">
-              Everything you need to know about Desktop, Acestes Cloud, security guardrails, and supported runtimes.
               Still curious? Read the{" "}
               <a
                 href={`${site.repo}#readme`}

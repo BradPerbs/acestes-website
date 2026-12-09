@@ -59,13 +59,12 @@ export function Cta() {
               <h2
                 id="cta-title"
                 data-r
-                className="mt-7 max-w-[560px] text-[34px] leading-[1.05] font-medium tracking-[-0.035em] sm:text-[44px]"
+                className="mt-7 max-w-[560px] font-display text-[34px] leading-[1.05] font-medium tracking-[-0.035em] sm:text-[44px]"
               >
-                Ready to put Acestes on guard? <span className="text-muted">Hand it the next audit.</span>
+                Hand it the work you keep putting off.
               </h2>
               <p data-r className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-muted">
-                Download it, point it at your servers and the apps you work in, and it will be there tomorrow knowing
-                what happened today.
+                Free on Windows, macOS and Linux.
               </p>
               <div data-r className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <DownloadButton other={false} />
@@ -73,9 +72,6 @@ export function Cta() {
                   Explore Acestes Cloud
                 </ButtonLink>
               </div>
-              <p data-r className="mt-6 font-mono text-[11px] tracking-[0.2em] text-subtle uppercase">
-                Desktop Free Forever · Windows · macOS · Linux · Cloud Coming Soon
-              </p>
             </Reveal>
           </div>
         </div>

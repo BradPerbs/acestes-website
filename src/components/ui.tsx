@@ -47,10 +47,10 @@ export function ButtonLink({
   );
 }
 
-/** Small uppercase mono label, the "// community" kind. */
+/** Small mono label, the "// community" kind, lowercase like the section headers. */
 export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <p className={`font-mono text-[11px] tracking-[0.22em] text-subtle uppercase ${className}`}>
+    <p className={`font-mono text-[12.5px] text-subtle ${className}`}>
       <span className="mr-2 text-subtle/70">{"//"}</span>
       {children}
     </p>

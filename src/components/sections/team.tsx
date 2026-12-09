@@ -17,46 +17,38 @@ type Agent = {
   runtime: string;
   brand: BrandName;
   approval: string;
-  kit: string;
-  notes: string;
 };
 
 const agents: Agent[] = [
   {
     name: "Ace",
-    role: "incident response",
+    role: "fixes outages",
     shape: "squircle",
     from: "#7C3AED", // violet
     to: "#C084FC",
     runtime: "Claude Code",
     brand: "claude",
-    approval: "Asks for changes",
-    kit: "14 hosts · 3 keys · github, grafana",
-    notes: "128 notes",
+    approval: "Before any change",
   },
   {
     name: "Palinurus",
-    role: "homelab",
+    role: "runs the home server",
     shape: "triangle",
     from: "#059669", // emerald
     to: "#34D399",
     runtime: "Codex",
     brand: "openai",
-    approval: "Never asks",
-    kit: "4 hosts · proxmox · ~/infra",
-    notes: "57 notes",
+    approval: "Never",
   },
   {
     name: "Achates",
-    role: "read-only auditor",
+    role: "looks, never touches",
     shape: "halo",
     from: "#D97706", // amber
     to: "#FBBF24",
     runtime: "Local model",
     brand: "ollama",
-    approval: "Reads and reports",
-    kit: "20 hosts · no write access",
-    notes: "33 notes",
+    approval: "Can't change anything",
   },
 ];
 
@@ -64,9 +56,9 @@ export function Team() {
   return (
     <Section id="team" label="A team of agents">
       <SectionHeader
-        eyebrow="a team of them."
-        title="One for incidents. One for the homelab. One that only reads."
-        sub="Each has its own name, 3D face, colour, memory, inventory and rules. Switch between Coding mode for threaded work and Bots mode for one ongoing chat per agent."
+        eyebrow="a team of agents"
+        title="A different agent for every job."
+        sub="Each one has its own name, memory and rules."
         className="border-b border-line"
       />
       <Reveal className="grid gap-px bg-line md:grid-cols-3" stagger={0.1} y={24}>
@@ -104,23 +96,15 @@ export function Team() {
                 </h3>
                 <dl className="mt-5 divide-y divide-line border-y border-line text-[13.5px]">
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-muted">Runtime</dt>
+                    <dt className="text-muted">Runs on</dt>
                     <dd className="flex items-center gap-1.5">
                       <BrandIcon name={a.brand} size={13} />
                       {a.runtime}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-muted">Approval</dt>
+                    <dt className="text-muted">Asks you</dt>
                     <dd>{a.approval}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-muted">Inventory</dt>
-                    <dd className="truncate text-right">{a.kit}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-muted">Memory</dt>
-                    <dd>{a.notes}</dd>
                   </div>
                 </dl>
               </div>

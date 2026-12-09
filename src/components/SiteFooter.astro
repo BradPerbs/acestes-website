@@ -12,7 +12,7 @@ const links = [
   { label: "Computer use", href: "/#computer-use" },
   { label: "Devices", href: "/#devices" },
   { label: "Channels", href: "/#channels" },
-  { label: "Pricing", href: "/#download" },
+  { label: "Pricing", href: "/pricing" },
   { label: "FAQ", href: "/#faq" },
   { label: "Releases", href: site.releases, external: true },
   { label: "GitHub", href: site.repo, external: true },
@@ -23,7 +23,7 @@ const year = new Date().getFullYear();
 ---
 
 <footer aria-label="Footer" class="relative">
-  <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1344px] border-x border-line bg-bg sm:w-[calc(100%-3rem)]">
+  <div class="relative mx-auto w-[calc(100%-1.5rem)] max-w-[1440px] border-x border-line bg-bg sm:w-[calc(100%-3rem)]">
     <div class="grid border-b border-line lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
       <nav aria-label="Footer navigation" class="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
         {
