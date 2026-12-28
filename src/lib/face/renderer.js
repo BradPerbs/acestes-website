@@ -625,17 +625,6 @@ function resolvePalette({ from, to, deep, eye } = {}) {
     return { cFrom, cTo, cDeep, cEye };
 }
 
-function isSoftwareRenderer(gl) {
-    try {
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        if (!ext) return false;
-        const renderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '').toLowerCase();
-        return /swiftshader|llvmpipe|software|mesa|microsoft basic render/.test(renderer);
-    } catch {
-        return false;
-    }
-}
-
 function createContext() {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 256;
@@ -645,9 +634,8 @@ function createContext() {
         premultipliedAlpha: true,
         preserveDrawingBuffer: false,
         depth: false,
-        failIfMajorPerformanceCaveat: true,
     });
-    if (!gl || isSoftwareRenderer(gl)) return null;
+    if (!gl) return null;
 
     const prog = compile(gl, VERT_SRC, FRAG_SRC);
     const vao = gl.createVertexArray();
@@ -726,35 +714,8 @@ function getShared() {
     return shared;
 }
 
-let readyPromise = null;
-
 export function whenFaceReady() {
-    if (!canUseWebgl2()) return Promise.resolve(false);
-    if (!readyPromise) {
-        readyPromise = new Promise((resolve) => {
-            if (typeof window === 'undefined') {
-                resolve(false);
-                return;
-            }
-            const events = ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'scroll'];
-            let done = false;
-            const finish = () => {
-                if (done) return;
-                done = true;
-                events.forEach((ev) => window.removeEventListener(ev, onInteract));
-                resolve(Boolean(getShared()));
-            };
-            const onInteract = () => {
-                if (typeof window.requestIdleCallback === 'function') {
-                    window.requestIdleCallback(finish, { timeout: 600 });
-                } else {
-                    window.setTimeout(finish, 32);
-                }
-            };
-            events.forEach((ev) => window.addEventListener(ev, onInteract, { passive: true }));
-        });
-    }
-    return readyPromise;
+    return Promise.resolve(canUseWebgl2());
 }
 
 export function isFaceReady() {
